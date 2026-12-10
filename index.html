@@ -102,32 +102,31 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin
   <footer><span>© 2026 WEBLAB</span><span>CORE v1.1</span><span>RESTRICTED USE</span></footer>
 </div>
 
-<script src="js/util.js"></script>
-<script src="js/debug.js"></script> 
+<!-- UNSER NEUER LOGGER FÜR DAS UI -->
 <script>
-    if (window.JBUtil) {
-        window.JBUtil.log = function(msg) {
-            const line = document.createElement('div');
-            line.className = 'info'; 
-            if (msg.includes('OK') || msg.includes('✅')) line.className = 'ok';
-            if (msg.includes('FAIL') || msg.includes('ERROR') || msg.includes('❌')) line.className = 'fail';
-            if (msg.includes('BLOCKED') || msg.includes('WARN')) line.className = 'warn';
-            if (msg.includes('[DEBUG]')) line.className = 'dim';
-            line.textContent = `[CORE] ${msg}`;
-            const logEl = document.getElementById('log');
-            if(logEl) { logEl.appendChild(line); logEl.scrollTop = logEl.scrollHeight; }
-        };
-    }
+    window.addLog = function(kind, msg) {
+        const line = document.createElement('div');
+        line.className = kind; 
+        if (msg.includes('OK') || msg.includes('SUCCESS')) line.className = 'ok';
+        if (msg.includes('FAIL') || msg.includes('ERROR') || msg.includes('❌')) line.className = 'fail';
+        if (msg.includes('BLOCKED') || msg.includes('WARN')) line.className = 'warn';
+        if (msg.includes('[DEBUG]')) line.className = 'dim';
+        
+        line.textContent = `[CORE] ${msg}`;
+        const logEl = document.getElementById('log');
+        if(logEl) { logEl.appendChild(line); logEl.scrollTop = logEl.scrollHeight; }
+    };
 </script>
+
+<!-- NUR NOCH DIE SAUBEREN KERLAPSE V66 MODULE LADEN -->
+<script src="js/util.js"></script>
+<script src="js/offsets.js"></script>
 <script src="js/primitive.js"></script>
 <script src="js/addrof.js"></script>
-<script src="js/syscalls.js"></script>
-<script src="js/kernel-bridge.js"></script>
 <script src="js/rop.js"></script>
-<script src="js/kernel-hook.js"></script>
-<script src="js/kernel-candidates.js"></script>
-<script src="js/kerlapse1422.js"></script> 
-<script src="js/stages.js"></script>
+<script src="js/main.js"></script>
+
+<!-- EXECUTION LOGIK -->
 <script>
 const button = document.getElementById('execute');
 const log = document.getElementById('log');
@@ -142,16 +141,24 @@ button.addEventListener('click', async () => {
   button.textContent = 'EXECUTING...';
   statusText.textContent = 'Status: Running';
   statusText.style.color = 'var(--yellow)';
-  statusHint.textContent = 'Executing stages 0-12...';
+  statusHint.textContent = 'Executing KerLapse stages...';
   sessionState.textContent = 'Running';
   log.innerHTML = ''; 
-  if (window.JBUtil) window.JBUtil.log('[LIVE] Starting chain...');
+  
+  if (window.addLog) window.addLog('info', '[LIVE] Starting chain...');
   progressBar.style.width = '10%';
   progressPct.textContent = '10%';
+  
   try {
-    if (window.KerLapse) { await window.KerLapse.run(); } 
-    else { throw new Error("Core module not loaded!"); }
-    if (window.JBUtil) window.JBUtil.log('[SUCCESS] Chain execution finished.');
+    // HIER WIRD UNSERE NEUE FUNKTION AUFGERUFEN
+    if (typeof window.runKerlapseV66 === 'function') { 
+        await window.runKerlapseV66(); 
+    } 
+    else { 
+        throw new Error("Core module 'runKerlapseV66' not loaded!"); 
+    }
+    
+    if (window.addLog) window.addLog('ok', '[SUCCESS] Chain execution finished.');
     statusText.textContent = 'Status: Finished';
     statusText.style.color = 'var(--cyan)';
     sessionState.textContent = 'Finished';
@@ -160,7 +167,7 @@ button.addEventListener('click', async () => {
     button.textContent = 'EXECUTE AGAIN';
     button.disabled = false;
   } catch(e) {
-    if (window.JBUtil) window.JBUtil.log('❌ FATAL ERROR: ' + e.message);
+    if (window.addLog) window.addLog('fail', '❌ FATAL ERROR: ' + e.message);
     statusText.textContent = 'Status: Failed';
     statusText.style.color = 'var(--red)';
     sessionState.textContent = 'Failed';
