@@ -48,5 +48,6 @@ window.runKerlapseV66 = async function() {
 
     } catch(e) {
         U.logStage('X', 'FAIL', 'FATAL: ' + e.message);
+        throw e; // <--- WICHTIG: Fehler weiterwerfen, damit das UI rot wird!
     }
 };
