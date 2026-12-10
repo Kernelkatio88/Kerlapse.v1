@@ -5,7 +5,7 @@ window.KerOffsets = {
     SYSCALL_282_HND: '0xffffffff808cebbc',
     TARGET_WRITE: '0xffffffff81093760', 
     
-    // WICHTIG: Spray auf 150 reduziert, um OOM vor dem Trigger zu verhindern
-    SPRAY_COUNT: 150,     
+    // Massiv reduziert, um OOM zu verhindern
+    SPRAY_COUNT: 50,     
     ARRAY_ELEMENTS: 96    
 };
