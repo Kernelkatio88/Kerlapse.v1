@@ -102,7 +102,6 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin
   <footer><span>© 2026 WEBLAB</span><span>CORE v1.1</span><span>RESTRICTED USE</span></footer>
 </div>
 
-<!-- UNSER NEUER LOGGER FÜR DAS UI -->
 <script>
     window.addLog = function(kind, msg) {
         const line = document.createElement('div');
@@ -111,14 +110,12 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin
         if (msg.includes('FAIL') || msg.includes('ERROR') || msg.includes('❌')) line.className = 'fail';
         if (msg.includes('BLOCKED') || msg.includes('WARN')) line.className = 'warn';
         if (msg.includes('[DEBUG]')) line.className = 'dim';
-        
         line.textContent = `[CORE] ${msg}`;
         const logEl = document.getElementById('log');
         if(logEl) { logEl.appendChild(line); logEl.scrollTop = logEl.scrollHeight; }
     };
 </script>
 
-<!-- NUR NOCH DIE SAUBEREN KERLAPSE V66 MODULE LADEN -->
 <script src="js/util.js"></script>
 <script src="js/offsets.js"></script>
 <script src="js/primitive.js"></script>
@@ -126,7 +123,6 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin
 <script src="js/rop.js"></script>
 <script src="js/main.js"></script>
 
-<!-- EXECUTION LOGIK -->
 <script>
 const button = document.getElementById('execute');
 const log = document.getElementById('log');
@@ -150,7 +146,6 @@ button.addEventListener('click', async () => {
   progressPct.textContent = '10%';
   
   try {
-    // HIER WIRD UNSERE NEUE FUNKTION AUFGERUFEN
     if (typeof window.runKerlapseV66 === 'function') { 
         await window.runKerlapseV66(); 
     } 
