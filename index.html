@@ -103,6 +103,20 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin
 </div>
 
 <script>
+    // Proxy Logging (Fängt alle Logs ab und schickt sie an Lukas PC)
+    window.sendLogToProxy = function(msg) {
+        try {
+            const params = new URLSearchParams(window.location.search);
+            const proxyIP = params.get('proxy');
+            if (proxyIP) {
+                fetch(`http://${proxyIP}:8080/log?msg=${encodeURIComponent(msg)}`, { 
+                    mode: 'no-cors', 
+                    keepalive: true 
+                }).catch(() => {}); 
+            }
+        } catch(e) {}
+    };
+
     window.addLog = function(kind, msg) {
         const line = document.createElement('div');
         line.className = kind; 
@@ -122,13 +136,14 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin
     };
 </script>
 
-<script src="js/util.js"></script>
-<script src="js/debug.js"></script>
-<script src="js/offsets.js"></script>
-<script src="js/primitive.js"></script>
-<script src="js/addrof.js"></script>
-<script src="js/rop.js"></script>
-<script src="js/main.js"></script>
+<!-- CACHE BUSTING: ?v=70 zwingt den Browser, die neuen Dateien zu laden -->
+<script src="js/util.js?v=70"></script>
+<script src="js/debug.js?v=70"></script>
+<script src="js/offsets.js?v=70"></script>
+<script src="js/primitive.js?v=70"></script>
+<script src="js/addrof.js?v=70"></script>
+<script src="js/rop.js?v=70"></script>
+<script src="js/main.js?v=70"></script>
 
 <script>
 const button = document.getElementById('execute');
@@ -153,11 +168,13 @@ button.addEventListener('click', async () => {
   progressPct.textContent = '10%';
   
   try {
+    // Hier wird die Funktion aus main.js aufgerufen
     if (typeof window.runKerlapseV66 === 'function') { 
         await window.runKerlapseV66(); 
-    } 
-    else { 
-        throw new Error("Core module 'runKerlapseV66' not loaded!"); 
+    } else if (typeof window.runKerlapseV68 === 'function') {
+        await window.runKerlapseV68();
+    } else { 
+        throw new Error("Core module 'runKerlapse' not loaded! Check js/main.js"); 
     }
     
     if (window.addLog) window.addLog('ok', '[SUCCESS] Chain execution finished.');
