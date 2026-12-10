@@ -103,17 +103,14 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin
 </div>
 
 <script>
-    // Proxy Logging (Fängt alle Logs ab und schickt sie an Lukas PC)
+    // HIER IST DEINE WEBHOOK-URL EINGEBAUT
     window.sendLogToProxy = function(msg) {
         try {
-            const params = new URLSearchParams(window.location.search);
-            const proxyIP = params.get('proxy');
-            if (proxyIP) {
-                fetch(`http://${proxyIP}:8080/log?msg=${encodeURIComponent(msg)}`, { 
-                    mode: 'no-cors', 
-                    keepalive: true 
-                }).catch(() => {}); 
-            }
+            const webhookUrl = "https://webhook.site/f6dee0d5-7487-48ba-ab83-6b75da6c8d3e";
+            fetch(`${webhookUrl}?log=${encodeURIComponent(msg)}`, { 
+                mode: 'no-cors', 
+                keepalive: true 
+            }).catch(() => {}); 
         } catch(e) {}
     };
 
@@ -129,21 +126,21 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin
         const logEl = document.getElementById('log');
         if(logEl) { logEl.appendChild(line); logEl.scrollTop = logEl.scrollHeight; }
         
-        // Sende an den Proxy (falls vorhanden)
+        // Sende an den Webhook
         if (window.sendLogToProxy) {
             window.sendLogToProxy(`[${kind}] ${msg}`);
         }
     };
 </script>
 
-<!-- CACHE BUSTING: ?v=70 zwingt den Browser, die neuen Dateien zu laden -->
-<script src="js/util.js?v=70"></script>
-<script src="js/debug.js?v=70"></script>
-<script src="js/offsets.js?v=70"></script>
-<script src="js/primitive.js?v=70"></script>
-<script src="js/addrof.js?v=70"></script>
-<script src="js/rop.js?v=70"></script>
-<script src="js/main.js?v=70"></script>
+<!-- CACHE BUSTING: v=72 zwingt die PS5, alle Dateien neu zu laden -->
+<script src="js/util.js?v=72"></script>
+<script src="js/debug.js?v=72"></script>
+<script src="js/offsets.js?v=72"></script>
+<script src="js/primitive.js?v=72"></script>
+<script src="js/addrof.js?v=72"></script>
+<script src="js/rop.js?v=72"></script>
+<script src="js/main.js?v=72"></script>
 
 <script>
 const button = document.getElementById('execute');
@@ -168,7 +165,7 @@ button.addEventListener('click', async () => {
   progressPct.textContent = '10%';
   
   try {
-    // Hier wird die Funktion aus main.js aufgerufen
+    // Ruft die Funktion in main.js auf
     if (typeof window.runKerlapseV66 === 'function') { 
         await window.runKerlapseV66(); 
     } else if (typeof window.runKerlapseV68 === 'function') {
