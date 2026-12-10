@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="dark">
-<title>Web Dashboard | Core v75</title>
+<title>Web Dashboard | Core v82</title>
 <style>
 :root{--bg:#050711;--panel:#090e1b;--pink:#ff2d91;--cyan:#21d9f3;--text:#eaf3ff;--muted:#8190aa;--green:#64f5a6;--yellow:#ffd36b;--red:#ff557d;}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -50,21 +50,21 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin
 </head>
 <body>
 <div class="wrap">
-  <header class="topbar"><div class="brand">WEB<span style="color:var(--cyan)">DASH</span><b>CORE</b></div><div class="topright"><i class="pulse"></i> SYSTEM INTERFACE <span>·</span> V75</div></header>
+  <header class="topbar"><div class="brand">WEB<span style="color:var(--cyan)">DASH</span><b>CORE</b></div><div class="topright"><i class="pulse"></i> SYSTEM INTERFACE <span>·</span> V82</div></header>
   <section class="hero">
     <div class="eyebrow">FRONTEND TESTING / CORE ENGINE</div>
-    <h1><span class="pink">Web Core</span><br>Dashboard v75</h1>
+    <h1><span class="pink">Web Core</span><br>Dashboard v82</h1>
     <p class="subtitle">Execution environment for JavaScript testing. Memory tracking and system state loaded.</p>
     <div class="meta">
       <div class="pill">TARGET <strong>WEB</strong></div>
-      <div class="pill">ENV <strong>v75</strong></div>
-      <div class="pill">BUILD <strong>CORE v75</strong></div>
+      <div class="pill">ENV <strong>v82</strong></div>
+      <div class="pill">BUILD <strong>CORE v82</strong></div>
       <div class="pill">MODE <strong>LIVE</strong></div>
     </div>
   </section>
   <main class="layout">
     <section class="panel primary">
-      <div class="panelhead"><h2>CORE CONTROL</h2><span class="mini">v75 TARGET</span></div>
+      <div class="panelhead"><h2>CORE CONTROL</h2><span class="mini">v82 TARGET</span></div>
       <div class="statusbox" id="statusBox"><div class="statusline" id="statusText">Status: Idle</div><div class="statushint" id="statusHint">Ready to execute.</div></div>
       <button class="execute" id="execute">EXECUTE CORE</button>
       <div class="console">
@@ -79,7 +79,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin
       <section class="panel">
         <div class="panelhead"><h2>SESSION OVERVIEW</h2><span class="tag">LOCAL</span></div>
         <div class="metric"><span>Platform</span><strong>Browser</strong></div>
-        <div class="metric"><span>Target Env</span><strong>v75</strong></div>
+        <div class="metric"><span>Target Env</span><strong>v82</strong></div>
         <div class="metric"><span>Area</span><strong>JS Core</strong></div>
         <div class="metric"><span>Interface state</span><strong id="sessionState">Idle</strong></div>
         <div class="metric"><span>Execution</span><strong>LIVE</strong></div>
@@ -99,17 +99,15 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin
     </aside>
   </main>
   <div class="credits">♥ Built by WebDev Team ♥</div>
-  <footer><span>© 2026 WEBLAB</span><span>CORE v75</span><span>RESTRICTED USE</span></footer>
+  <footer><span>© 2026 WEBLAB</span><span>CORE v82</span><span>RESTRICTED USE</span></footer>
 </div>
 
 <script>
-    // Webhook Logger (Extern)
     window.sendLogToProxy = function(msg) {
         try {
             const webhookUrl = "https://webhook.site/f6dee0d5-7487-48ba-ab83-6b75da6c8d3e";
             fetch(`${webhookUrl}?log=${encodeURIComponent(msg)}`, { 
-                mode: 'no-cors', 
-                keepalive: true 
+                mode: 'no-cors', keepalive: true 
             }).catch(() => {}); 
         } catch(e) {}
     };
@@ -120,29 +118,33 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin
         if (msg.includes('OK') || msg.includes('SUCCESS')) line.className = 'ok';
         if (msg.includes('FAIL') || msg.includes('ERROR') || msg.includes('❌')) line.className = 'fail';
         if (msg.includes('BLOCKED') || msg.includes('WARN')) line.className = 'warn';
-        if (msg.includes('[DEBUG]')) line.className = 'dim';
+        if (msg.includes('DEBUG')) line.className = 'dim';
         
         line.textContent = `[CORE] ${msg}`;
         const logEl = document.getElementById('log');
         if(logEl) { logEl.appendChild(line); logEl.scrollTop = logEl.scrollHeight; }
         
-        // Sende an den Webhook
-        if (window.sendLogToProxy) {
-            window.sendLogToProxy(`[${kind}] ${msg}`);
-        }
+        if (window.sendLogToProxy) window.sendLogToProxy(`[${kind}] ${msg}`);
     };
 </script>
 
-<!-- CACHE BUSTING: v=75 zwingt die PS5, alle Dateien neu zu laden -->
-<script src="js/utils.js?v=75"></script>
-<script src="js/offsets.js?v=75"></script>
-<script src="js/rop.js?v=75"></script>
-<script src="js/addrof.js?v=75"></script>
-<script src="js/main.js?v=75"></script>
+<!-- HIER WIRD JETZT UTILS.JS GELADEN -->
+<script src="js/utils.js?v=82"></script>
+<script src="js/debug.js?v=82"></script>
+<script src="js/kerlapse1422.js?v=82"></script>
+<script src="js/kernel-bridge.js?v=82"></script>
+<script src="js/kernel-candidates.js?v=82"></script>
+<script src="js/kernel-hook.js?v=82"></script>
+<script src="js/offsets.js?v=82"></script>
+<script src="js/primitive.js?v=82"></script>
+<script src="js/rop.js?v=82"></script>
+<script src="js/stages.js?v=82"></script>
+<script src="js/syscalls.js?v=82"></script>
+<script src="js/addrof.js?v=82"></script>
+<script src="js/main.js?v=82"></script>
 
 <script>
 const button = document.getElementById('execute');
-const log = document.getElementById('log');
 const statusText = document.getElementById('statusText');
 const statusHint = document.getElementById('statusHint');
 const sessionState = document.getElementById('sessionState');
@@ -154,38 +156,34 @@ button.addEventListener('click', async () => {
   button.textContent = 'EXECUTING...';
   statusText.textContent = 'Status: Running';
   statusText.style.color = 'var(--yellow)';
-  statusHint.textContent = 'Executing KerLapse v75 stages...';
+  statusHint.textContent = 'Executing KerLapse v82 stages...';
   sessionState.textContent = 'Running';
-  log.innerHTML = ''; 
+  document.getElementById('log').innerHTML = ''; 
   
-  if (window.addLog) window.addLog('info', '[LIVE] Starting chain v75...');
-  progressBar.style.width = '10%';
-  progressPct.textContent = '10%';
+  window.addLog('info', '[LIVE] Starting chain v82...');
+  progressBar.style.width = '10%'; progressPct.textContent = '10%';
   
   try {
-    // Ruft die Funktion in main.js auf
-    if (typeof window.runKerlapseV68 === 'function') { 
-        await window.runKerlapseV68(); 
+    if (typeof window.runKerlapseV66 === 'function') { 
+        await window.runKerlapseV66(); 
+    } else if (typeof window.runKerlapseV68 === 'function') {
+        await window.runKerlapseV68();
     } else { 
-        throw new Error("Core module 'runKerlapseV68' not loaded! Check js/main.js"); 
+        throw new Error("Core module 'runKerlapse' not loaded!"); 
     }
     
-    if (window.addLog) window.addLog('ok', '[SUCCESS] Chain execution finished.');
+    window.addLog('ok', '[SUCCESS] Chain execution finished.');
     statusText.textContent = 'Status: Finished';
     statusText.style.color = 'var(--cyan)';
     sessionState.textContent = 'Finished';
-    progressBar.style.width = '100%';
-    progressPct.textContent = '100%';
-    button.textContent = 'EXECUTE AGAIN';
-    button.disabled = false;
+    progressBar.style.width = '100%'; progressPct.textContent = '100%';
+    button.textContent = 'EXECUTE AGAIN'; button.disabled = false;
   } catch(e) {
-    if (window.addLog) window.addLog('fail', '❌ FATAL ERROR: ' + e.message);
+    window.addLog('fail', '❌ FATAL ERROR: ' + e.message);
     statusText.textContent = 'Status: Failed';
     statusText.style.color = 'var(--red)';
     sessionState.textContent = 'Failed';
-    progressBar.style.background = 'var(--red)';
-    button.textContent = 'RETRY';
-    button.disabled = false;
+    button.textContent = 'RETRY'; button.disabled = false;
   }
 });
 </script>
