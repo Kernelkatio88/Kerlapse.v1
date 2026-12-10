@@ -1,4 +1,3 @@
-cat << 'EOF' > /mnt/kerlapse/js/util.js
 window.KerlapseUtils = {
     hex: function(val) { return '0x' + val.toString(16).padStart(16, '0'); },
     logStage: function(stage, status, msg) {
@@ -8,4 +7,3 @@ window.KerlapseUtils = {
     },
     sleep: function(ms) { return new Promise(r => setTimeout(r, ms)); }
 };
-EOF
