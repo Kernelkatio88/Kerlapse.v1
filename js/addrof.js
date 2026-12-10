@@ -19,11 +19,14 @@ window.KerlapseAddrof = {
                     try {
                         // Wir rufen save() auf, um den Stack zu vergrößern
                         for(let k=0; k<128; k++) {
+                            if (k % 10 === 0) {
+                                window.addLog('dim', '[Addrof] save() iteration: ' + k);
+                            }
                             staleWrapper.save();
                         }
                         window.addLog('info', '[Addrof] save() loop finished.');
                     } catch(e) {
-                        window.addLog('error', '[Addrof] save() crashed: ' + e);
+                        window.addLog('error', '[Addrof] save() threw: ' + e);
                     }
                     return 42.4242;
                 }
