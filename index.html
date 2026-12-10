@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="dark">
-<title>Web Dashboard | Core v85</title>
+<title>Web Dashboard | Core v86</title>
 <style>
 :root{--bg:#050711;--panel:#090e1b;--pink:#ff2d91;--cyan:#21d9f3;--text:#eaf3ff;--muted:#8190aa;--green:#64f5a6;--yellow:#ffd36b;--red:#ff557d;}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -50,21 +50,21 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin
 </head>
 <body>
 <div class="wrap">
-  <header class="topbar"><div class="brand">WEB<span style="color:var(--cyan)">DASH</span><b>CORE</b></div><div class="topright"><i class="pulse"></i> SYSTEM INTERFACE <span>·</span> V85</div></header>
+  <header class="topbar"><div class="brand">WEB<span style="color:var(--cyan)">DASH</span><b>CORE</b></div><div class="topright"><i class="pulse"></i> SYSTEM INTERFACE <span>·</span> V86</div></header>
   <section class="hero">
     <div class="eyebrow">FRONTEND TESTING / CORE ENGINE</div>
-    <h1><span class="pink">Web Core</span><br>Dashboard v85</h1>
+    <h1><span class="pink">Web Core</span><br>Dashboard v86</h1>
     <p class="subtitle">Execution environment for JavaScript testing. Memory tracking and system state loaded.</p>
     <div class="meta">
       <div class="pill">TARGET <strong>WEB</strong></div>
-      <div class="pill">ENV <strong>v85</strong></div>
-      <div class="pill">BUILD <strong>CORE v85</strong></div>
+      <div class="pill">ENV <strong>v86</strong></div>
+      <div class="pill">BUILD <strong>CORE v86</strong></div>
       <div class="pill">MODE <strong>LIVE</strong></div>
     </div>
   </section>
   <main class="layout">
     <section class="panel primary">
-      <div class="panelhead"><h2>CORE CONTROL</h2><span class="mini">v85 TARGET</span></div>
+      <div class="panelhead"><h2>CORE CONTROL</h2><span class="mini">v86 TARGET</span></div>
       <div class="statusbox" id="statusBox"><div class="statusline" id="statusText">Status: Idle</div><div class="statushint" id="statusHint">Ready to execute.</div></div>
       <button class="execute" id="execute">EXECUTE CORE</button>
       <div class="console">
@@ -79,7 +79,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin
       <section class="panel">
         <div class="panelhead"><h2>SESSION OVERVIEW</h2><span class="tag">LOCAL</span></div>
         <div class="metric"><span>Platform</span><strong>Browser</strong></div>
-        <div class="metric"><span>Target Env</span><strong>v85</strong></div>
+        <div class="metric"><span>Target Env</span><strong>v86</strong></div>
         <div class="metric"><span>Area</span><strong>JS Core</strong></div>
         <div class="metric"><span>Interface state</span><strong id="sessionState">Idle</strong></div>
         <div class="metric"><span>Execution</span><strong>LIVE</strong></div>
@@ -99,7 +99,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin
     </aside>
   </main>
   <div class="credits">♥ Built by WebDev Team ♥</div>
-  <footer><span>© 2026 WEBLAB</span><span>CORE v85</span><span>RESTRICTED USE</span></footer>
+  <footer><span>© 2026 WEBLAB</span><span>CORE v86</span><span>RESTRICTED USE</span></footer>
 </div>
 
 <script>
@@ -125,19 +125,19 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin
     };
 </script>
 
-<script src="js/utils.js?v=85"></script>
-<script src="js/debug.js?v=85"></script>
-<script src="js/kerlapse1422.js?v=85"></script>
-<script src="js/kernel-bridge.js?v=85"></script>
-<script src="js/kernel-candidates.js?v=85"></script>
-<script src="js/kernel-hook.js?v=85"></script>
-<script src="js/offsets.js?v=85"></script>
-<script src="js/primitive.js?v=85"></script>
-<script src="js/rop.js?v=85"></script>
-<script src="js/stages.js?v=85"></script>
-<script src="js/syscalls.js?v=85"></script>
-<script src="js/addrof.js?v=85"></script>
-<script src="js/main.js?v=85"></script>
+<script src="js/utils.js?v=86"></script>
+<script src="js/debug.js?v=86"></script>
+<script src="js/kerlapse1422.js?v=86"></script>
+<script src="js/kernel-bridge.js?v=86"></script>
+<script src="js/kernel-candidates.js?v=86"></script>
+<script src="js/kernel-hook.js?v=86"></script>
+<script src="js/offsets.js?v=86"></script>
+<script src="js/primitive.js?v=86"></script>
+<script src="js/rop.js?v=86"></script>
+<script src="js/stages.js?v=86"></script>
+<script src="js/syscalls.js?v=86"></script>
+<script src="js/addrof.js?v=86"></script>
+<script src="js/main.js?v=86"></script>
 
 <script>
 const button = document.getElementById('execute');
@@ -152,11 +152,11 @@ button.addEventListener('click', async () => {
   button.textContent = 'EXECUTING...';
   statusText.textContent = 'Status: Running';
   statusText.style.color = 'var(--yellow)';
-  statusHint.textContent = 'Executing KerLapse v85 stages...';
+  statusHint.textContent = 'Executing KerLapse v86 stages...';
   sessionState.textContent = 'Running';
   document.getElementById('log').innerHTML = ''; 
   
-  window.addLog('info', '[LIVE] Starting chain v85...');
+  window.addLog('info', '[LIVE] Starting chain v86...');
   progressBar.style.width = '10%'; progressPct.textContent = '10%';
   
   try {
