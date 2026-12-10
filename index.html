@@ -110,15 +110,20 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin
         if (msg.includes('FAIL') || msg.includes('ERROR') || msg.includes('❌')) line.className = 'fail';
         if (msg.includes('BLOCKED') || msg.includes('WARN')) line.className = 'warn';
         if (msg.includes('[DEBUG]')) line.className = 'dim';
+        
         line.textContent = `[CORE] ${msg}`;
         const logEl = document.getElementById('log');
         if(logEl) { logEl.appendChild(line); logEl.scrollTop = logEl.scrollHeight; }
+        
+        // Sende an den Proxy (falls vorhanden)
+        if (window.sendLogToProxy) {
+            window.sendLogToProxy(`[${kind}] ${msg}`);
+        }
     };
 </script>
 
-<!-- MODULE LADEN (Reihenfolge ist wichtig!) -->
 <script src="js/util.js"></script>
-<script src="js/debug.js"></script> <!-- NEU: Debug-Engine -->
+<script src="js/debug.js"></script>
 <script src="js/offsets.js"></script>
 <script src="js/primitive.js"></script>
 <script src="js/addrof.js"></script>
