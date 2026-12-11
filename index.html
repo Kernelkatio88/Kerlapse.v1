@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="dark">
-<title>Web Dashboard | Core v86</title>
+<title>Web Dashboard | KerLapse v86</title>
 <style>
 :root{--bg:#050711;--panel:#090e1b;--pink:#ff2d91;--cyan:#21d9f3;--text:#eaf3ff;--muted:#8190aa;--green:#64f5a6;--yellow:#ffd36b;--red:#ff557d;}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -50,10 +50,10 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin
 </head>
 <body>
 <div class="wrap">
-  <header class="topbar"><div class="brand">WEB<span style="color:var(--cyan)">DASH</span><b>CORE</b></div><div class="topright"><i class="pulse"></i> SYSTEM INTERFACE <span>·</span> V86</div></header>
+  <header class="topbar"><div class="brand">KER<span style="color:var(--cyan)">LAPSE</span><b>CORE</b></div><div class="topright"><i class="pulse"></i> SYSTEM INTERFACE <span>·</span> V86</div></header>
   <section class="hero">
     <div class="eyebrow">FRONTEND TESTING / CORE ENGINE</div>
-    <h1><span class="pink">Web Core</span><br>Dashboard v86</h1>
+    <h1><span class="pink">KerLapse</span><br>Dashboard v86</h1>
     <p class="subtitle">Execution environment for JavaScript testing. Memory tracking and system state loaded.</p>
     <div class="meta">
       <div class="pill">TARGET <strong>WEB</strong></div>
@@ -98,12 +98,11 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin
       </section>
     </aside>
   </main>
-  <div class="credits">♥ Built by WebDev Team ♥</div>
-  <footer><span>© 2026 WEBLAB</span><span>CORE v86</span><span>RESTRICTED USE</span></footer>
+  <div class="credits">♥ Built by KerLapse Team ♥</div>
+  <footer><span>© 2026 KERLAPSE</span><span>CORE v86</span><span>RESTRICTED USE</span></footer>
 </div>
 
 <script>
-    // Logger Setup
     window.addLog = function(kind, msg) {
         const line = document.createElement('div');
         line.className = kind; 
@@ -132,8 +131,25 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin
             document.getElementById('progressPct').textContent = pct + '%';
         }
     };
+</script>
 
-    // WICHTIG: Wir warten, bis das Fenster komplett geladen ist
+<!-- Cache-Buster hinzugefügt! -->
+<script src="utils.js?v=86.3"></script>
+<script src="offsets.js?v=86.3"></script>
+<script src="primitive.js?v=86.3"></script>
+<script src="syscalls.js?v=86.3"></script>
+<script src="kernel-bridge.js?v=86.3"></script>
+<script src="kernel-candidates.js?v=86.3"></script>
+<script src="kernel-hook.js?v=86.3"></script>
+<script src="kerlapse1422.js?v=86.3"></script>
+<script src="rop.js?v=86.3"></script>
+<script src="addrof.js?v=86.3"></script>
+<script src="vtable_hijack.js?v=86.3"></script>
+<script src="stages.js?v=86.3"></script>
+<script src="debug.js?v=86.3"></script>
+<script src="main.js?v=86.3"></script>
+
+<script>
     window.addEventListener('load', () => {
         const button = document.getElementById('execute');
         const statusText = document.getElementById('statusText');
@@ -154,7 +170,6 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin
             document.getElementById('progressPct').textContent = '0%';
             
             try {
-                // 1. WebKit UAF und Bridge (Stages 0-10)
                 if (typeof window.JB1422 === 'undefined' || typeof window.JB1422.run !== 'function') {
                     throw new Error("stages.js not loaded correctly or JB1422 missing.");
                 }
@@ -168,7 +183,6 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin
                 if (typeof p.ready === 'function') p.ready = function() { return true; };
                 window.addLog('ok', '[+] WebKit UAF successful. Bridge is ready.');
 
-                // 2. Stage 9b: Addrof & ROP Chain
                 let fakeObjAddr = null;
                 let ropChainAddr = null;
 
@@ -181,23 +195,22 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin
                 if (fakeObjAddr && ropChainAddr && window.VTableHijacker) {
                     window.addLog('warn', '[+] Triggering VTable Hijack & ROP Chain...');
                     window.VTableHijacker.execute(fakeObjAddr, ropChainAddr);
-                    window.addLog('ok', '[+] ROP Chain injected.');
+                    window.addLog('ok', '[+] ROP Chain injected into sysent[1].sy_call.');
                 } else {
-                    window.addLog('warn', '[WARN] Addrof or VTableHijacker missing.');
+                    window.addLog('warn', '[WARN] Addrof or VTableHijacker missing. Skipping ROP injection.');
                 }
                 
-                // 3. KerLapse
                 window.addLog('info', '[+] Bridging to KerLapse (Kernel)...');
                 if (window.KerLapse1422 && typeof window.KerLapse1422.runKernelExploitWith === 'function') {
                     const result = await window.KerLapse1422.runKernelExploitWith(p, window.chain, window.addLog, { elfldrNoWait: true });
                     
                     if (result && result.done) {
-                        window.addLog('ok', '[SUCCESS] Kernel R/W achieved. Kbase: ' + result.kbase);
+                        window.addLog('ok', '[SUCCESS] Kernel R/W achieved. Kbase: ' + result.kbase.toString(16));
                     } else {
                         window.addLog('fail', '[ERROR] KerLapse failed at stage ' + (result ? result.stage : 'unknown'));
                     }
                 } else {
-                    window.addLog('warn', '[WARN] KerLapse module not found.');
+                    window.addLog('warn', '[WARN] KerLapse module not found in kerlapse1422.js.');
                 }
 
                 statusText.textContent = 'Status: Finished';
@@ -216,17 +229,5 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin
         });
     });
 </script>
-
-<!-- Skripte laden -->
-<script src="utils.js"></script>
-<script src="primitive.js"></script>
-<script src="syscalls.js"></script>
-<script src="kernel-bridge.js"></script>
-<script src="stages.js"></script>
-<script src="addrof.js"></script>
-<script src="rop.js"></script>
-<script src="vtable_hijack.js"></script>
-<script src="kerlapse1422.js"></script>
-
 </body>
 </html>
