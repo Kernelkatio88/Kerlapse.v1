@@ -1,4 +1,3 @@
-cat << 'EOF' > stages.js
 (function (global) {
   'use strict';
   var U = global.JBUtil; var P = global.JBPrimitive; var NotReady = P.JbNotReady;
@@ -51,7 +50,6 @@ cat << 'EOF' > stages.js
       var B = global.JB1422Bridge; if (!B) return { status: 'FAIL', detail: 'kernel-bridge.js not loaded' };
       var pB = (JBPrimitive.createKernelP ? JBPrimitive.createKernelP(prim, raw, U.log) : B.createPrimitive(prim, raw, U.log));
       
-      // KERLAPSE PATCH
       if (pB) { if (typeof pB.hasKernelPipe !== "function") pB.hasKernelPipe = function() { return false; }; if (typeof pB.hasUserland !== "function") pB.hasUserland = function() { return false; }; pB.ready = function() { return true; }; }
 
       bridgeChain = B.createChain(pB, U.log); global.p = pB; global.chain = bridgeChain;
@@ -82,4 +80,3 @@ cat << 'EOF' > stages.js
 
   global.JB1422 = { CONFIG: CONFIG, run: run, runHarnessOnly: async function(){}, _internals: { runStage: runStage } };
 })(typeof window !== 'undefined' ? window : globalThis);
-EOF
