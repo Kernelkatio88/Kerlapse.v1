@@ -3,9 +3,8 @@ window.JB1422 = {
         if (window.JBUtil && window.JBUtil.log) {
             window.JBUtil.log("Starting Stages 0-10...");
         }
-
         try {
-            window.p = { ready: true }; // Dummy für den Test
+            window.p = { ready: true }; // Dummy Primitive für den Test
             if (window.JBUtil && window.JBUtil.stage) {
                 window.JBUtil.stage(10, 'OK', 'Bridge forced successfully');
             }
