@@ -103,6 +103,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin
 </div>
 
 <script>
+    // Logger Setup
     window.addLog = function(kind, msg) {
         const line = document.createElement('div');
         line.className = kind; 
@@ -131,8 +132,92 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin
             document.getElementById('progressPct').textContent = pct + '%';
         }
     };
+
+    // WICHTIG: Wir warten, bis das Fenster komplett geladen ist
+    window.addEventListener('load', () => {
+        const button = document.getElementById('execute');
+        const statusText = document.getElementById('statusText');
+        const statusHint = document.getElementById('statusHint');
+        const sessionState = document.getElementById('sessionState');
+
+        button.addEventListener('click', async () => {
+            button.disabled = true;
+            button.textContent = 'EXECUTING...';
+            statusText.textContent = 'Status: Running';
+            statusText.style.color = 'var(--yellow)';
+            statusHint.textContent = 'Executing Core v86 stages...';
+            sessionState.textContent = 'Running';
+            document.getElementById('log').innerHTML = ''; 
+            
+            window.addLog('info', '[LIVE] Starting chain v86...');
+            document.getElementById('progressBar').style.width = '0%'; 
+            document.getElementById('progressPct').textContent = '0%';
+            
+            try {
+                // 1. WebKit UAF und Bridge (Stages 0-10)
+                if (typeof window.JB1422 === 'undefined' || typeof window.JB1422.run !== 'function') {
+                    throw new Error("stages.js not loaded correctly or JB1422 missing.");
+                }
+                
+                window.addLog('info', '[+] Starting WebKit UAF (Stages 0-10)...');
+                await window.JB1422.run();
+                
+                const p = window.p || window.primitive;
+                if (!p) throw new Error("WebKit UAF failed: 'p' primitive missing.");
+                
+                if (typeof p.ready === 'function') p.ready = function() { return true; };
+                window.addLog('ok', '[+] WebKit UAF successful. Bridge is ready.');
+
+                // 2. Stage 9b: Addrof & ROP Chain
+                let fakeObjAddr = null;
+                let ropChainAddr = null;
+
+                if (window.Addrof && typeof window.Addrof.getFakeObjAddress === 'function') {
+                    window.addLog('info', '[+] Extracting addresses for VTable Hijack...');
+                    fakeObjAddr = window.Addrof.getFakeObjAddress();
+                    ropChainAddr = window.Addrof.getRopChainAddress();
+                }
+
+                if (fakeObjAddr && ropChainAddr && window.VTableHijacker) {
+                    window.addLog('warn', '[+] Triggering VTable Hijack & ROP Chain...');
+                    window.VTableHijacker.execute(fakeObjAddr, ropChainAddr);
+                    window.addLog('ok', '[+] ROP Chain injected.');
+                } else {
+                    window.addLog('warn', '[WARN] Addrof or VTableHijacker missing.');
+                }
+                
+                // 3. KerLapse
+                window.addLog('info', '[+] Bridging to KerLapse (Kernel)...');
+                if (window.KerLapse1422 && typeof window.KerLapse1422.runKernelExploitWith === 'function') {
+                    const result = await window.KerLapse1422.runKernelExploitWith(p, window.chain, window.addLog, { elfldrNoWait: true });
+                    
+                    if (result && result.done) {
+                        window.addLog('ok', '[SUCCESS] Kernel R/W achieved. Kbase: ' + result.kbase);
+                    } else {
+                        window.addLog('fail', '[ERROR] KerLapse failed at stage ' + (result ? result.stage : 'unknown'));
+                    }
+                } else {
+                    window.addLog('warn', '[WARN] KerLapse module not found.');
+                }
+
+                statusText.textContent = 'Status: Finished';
+                statusText.style.color = 'var(--cyan)';
+                sessionState.textContent = 'Finished';
+                document.getElementById('progressBar').style.width = '100%'; 
+                document.getElementById('progressPct').textContent = '100%';
+                button.textContent = 'EXECUTE AGAIN'; button.disabled = false;
+            } catch(e) {
+                window.addLog('fail', '❌ FATAL ERROR: ' + e.message);
+                statusText.textContent = 'Status: Failed';
+                statusText.style.color = 'var(--red)';
+                sessionState.textContent = 'Failed';
+                button.textContent = 'RETRY'; button.disabled = false;
+            }
+        });
+    });
 </script>
 
+<!-- Skripte laden -->
 <script src="utils.js"></script>
 <script src="primitive.js"></script>
 <script src="syscalls.js"></script>
@@ -143,88 +228,5 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin
 <script src="vtable_hijack.js"></script>
 <script src="kerlapse1422.js"></script>
 
-<script>
-const button = document.getElementById('execute');
-const statusText = document.getElementById('statusText');
-const statusHint = document.getElementById('statusHint');
-const sessionState = document.getElementById('sessionState');
-
-button.addEventListener('click', async () => {
-  button.disabled = true;
-  button.textContent = 'EXECUTING...';
-  statusText.textContent = 'Status: Running';
-  statusText.style.color = 'var(--yellow)';
-  statusHint.textContent = 'Executing Core v86 stages...';
-  sessionState.textContent = 'Running';
-  document.getElementById('log').innerHTML = ''; 
-  
-  window.addLog('info', '[LIVE] Starting chain v86...');
-  document.getElementById('progressBar').style.width = '0%'; 
-  document.getElementById('progressPct').textContent = '0%';
-  
-  try {
-    // 1. WebKit UAF und Bridge (Stages 0-10)
-    if (typeof window.JB1422 === 'undefined' || typeof window.JB1422.run !== 'function') {
-        throw new Error("stages.js not loaded correctly.");
-    }
-    
-    window.addLog('info', '[+] Starting WebKit UAF (Stages 0-10)...');
-    await window.JB1422.run();
-    
-    const p = window.p || window.primitive;
-    if (!p) throw new Error("WebKit UAF failed: 'p' primitive missing.");
-    
-    // Forced Bridge Ready für KerLapse
-    if (typeof p.ready === 'function') p.ready = function() { return true; };
-    window.addLog('ok', '[+] WebKit UAF successful. Bridge is ready.');
-
-    // 2. Stage 9b: Addrof & ROP Chain Vorbereitung
-    let fakeObjAddr = null;
-    let ropChainAddr = null;
-
-    if (window.Addrof && typeof window.Addrof.getFakeObjAddress === 'function') {
-        window.addLog('info', '[+] Extracting addresses for VTable Hijack...');
-        fakeObjAddr = window.Addrof.getFakeObjAddress();
-        ropChainAddr = window.Addrof.getRopChainAddress();
-    }
-
-    if (fakeObjAddr && ropChainAddr && window.VTableHijacker) {
-        // 3. Säule B & C: VTable Hijack (ROP Chain schreiben)
-        window.addLog('warn', '[+] Triggering VTable Hijack & ROP Chain...');
-        window.VTableHijacker.execute(fakeObjAddr, ropChainAddr);
-        window.addLog('ok', '[+] ROP Chain injected into sysent[1].sy_call.');
-    } else {
-        window.addLog('warn', '[WARN] Addrof or VTableHijacker missing. Skipping ROP injection.');
-    }
-    
-    // 4. KerLapse Kernel Exploit starten
-    window.addLog('info', '[+] Bridging to KerLapse (Kernel)...');
-    if (window.KerLapse1422 && typeof window.KerLapse1422.runKernelExploitWith === 'function') {
-        const result = await window.KerLapse1422.runKernelExploitWith(p, window.chain, window.addLog, { elfldrNoWait: true });
-        
-        if (result && result.done) {
-            window.addLog('ok', '[SUCCESS] Kernel R/W achieved. Kbase: ' + result.kbase);
-        } else {
-            window.addLog('fail', '[ERROR] KerLapse failed at stage ' + (result ? result.stage : 'unknown'));
-        }
-    } else {
-        window.addLog('warn', '[WARN] KerLapse module not found in kerlapse1422.js.');
-    }
-
-    statusText.textContent = 'Status: Finished';
-    statusText.style.color = 'var(--cyan)';
-    sessionState.textContent = 'Finished';
-    document.getElementById('progressBar').style.width = '100%'; 
-    document.getElementById('progressPct').textContent = '100%';
-    button.textContent = 'EXECUTE AGAIN'; button.disabled = false;
-  } catch(e) {
-    window.addLog('fail', '❌ FATAL ERROR: ' + e.message);
-    statusText.textContent = 'Status: Failed';
-    statusText.style.color = 'var(--red)';
-    sessionState.textContent = 'Failed';
-    button.textContent = 'RETRY'; button.disabled = false;
-  }
-});
-</script>
 </body>
 </html>
