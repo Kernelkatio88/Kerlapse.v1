@@ -1,4 +1,3 @@
-cat << 'EOF' > kernel-bridge.js
 (function (global) {
   'use strict';
   var U = global.JBUtil;
@@ -65,4 +64,3 @@ cat << 'EOF' > kernel-bridge.js
   }
   global.JB1422Bridge = { I64: I64, createPrimitive: createPrimitive, createChain: createChain };
 })(typeof window !== 'undefined' ? window : globalThis);
-EOF
